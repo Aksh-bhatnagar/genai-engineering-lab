@@ -1,7 +1,9 @@
+import asyncio
 from agent.agent import Agent
 from tools.destinations import get_destinations
+from tools.weather import get_weather
 from workflows.sequential import SequentialWorkflow
-
+from workflows.parallel import ParallelWorkflow
 
 agent = Agent(
     instructions=(
@@ -14,19 +16,35 @@ agent = Agent(
 )
 
 
-workflow = SequentialWorkflow(
+workflow1 = SequentialWorkflow(
     agent=agent,
     destination_tool=get_destinations
 )
 
+workflow2 = ParallelWorkflow(
+    agent = agent,
+    weather_tool = get_weather
+)
 
-country = input("Country: ")
+# country = input("Country: ")
+cities = ["Tokyo", "Kyoto", "Osaka"]
+
 
 try:
-    response = workflow.run(country)
+    results = asyncio.run(
+        workflow2.run(cities)
+    )
 
-    print("\nRecommendation:")
-    print(response)
-
+    print(results)
+    
 except Exception as e:
-    print("\nError:", e)
+    print("\nError:",e)
+
+# try:
+#     response = workflow.run(country)
+
+#     print("\nRecommendation:")
+#     print(response)
+
+# except Exception as e:
+#     print("\nError:", e)
