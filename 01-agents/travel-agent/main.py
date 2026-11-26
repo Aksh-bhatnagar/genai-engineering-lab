@@ -4,6 +4,7 @@ from tools.destinations import get_destinations
 from tools.weather import get_weather
 from workflows.sequential import SequentialWorkflow
 from workflows.parallel import ParallelWorkflow
+from workflows.routing import RoutingWorkflow
 
 agent = Agent(
     instructions=(
