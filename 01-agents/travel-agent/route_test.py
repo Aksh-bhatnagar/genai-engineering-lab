@@ -1,32 +1,27 @@
 from agent.agent import Agent
-from tools.weather import get_weather
-from tools.destinations import get_destinations
-from workflows.routing import RoutingWorkflow
+from workflows.reflection import ReflectionWorkflow
 
 
 agent = Agent(
-    instructions=(
-        "You are a helpful travel assistant. "
-        "Use only the information provided by tools. "
-        "Never invent tool results."
-    ),
+    instructions="You are a helpful travel assistant.",
     tools=[],
     tool_functions={}
 )
 
-
-workflow = RoutingWorkflow(
+workflow = ReflectionWorkflow(
     agent=agent,
-    weather_tool=get_weather,
-    destination_tool=get_destinations
+    max_iterations=3
 )
-
 
 query = input("You: ")
 
 try:
-    response = workflow.run(query)
-    print("\nAssistant:", response)
+    result = workflow.run(query)
+
+    print("\nAssistant:", result["answer"])
+    print("\nPassed:", result["passed"])
+    print("Iterations:", result["iterations"])
+    print("Remaining feedback:", result["feedback"])
 
 except Exception as e:
-    print("\nError:", e)
+    print("Error:", e)
