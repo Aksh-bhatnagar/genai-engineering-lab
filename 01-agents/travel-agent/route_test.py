@@ -1,5 +1,10 @@
+import json
+
 from agent.agent import Agent
-from workflows.reflection import ReflectionWorkflow
+from tools.weather import get_weather
+from tools.destinations import get_destinations
+from tools.booking import book_hotel, cancel_booking
+from workflows.hitl import HumanInTheLoopWorkflow
 
 
 agent = Agent(
@@ -8,20 +13,38 @@ agent = Agent(
     tool_functions={}
 )
 
-workflow = ReflectionWorkflow(
+tool_functions = {
+    "get_weather": get_weather,
+    "get_destinations": get_destinations,
+    "book_hotel": book_hotel,
+    "cancel_booking": cancel_booking
+}
+
+approval_policy = {
+    "get_weather": False,
+    "get_destinations": False,
+    "book_hotel": True,
+    "cancel_booking": True
+}
+
+workflow = HumanInTheLoopWorkflow(
     agent=agent,
-    max_iterations=3
+    tool_functions=tool_functions,
+    approval_policy=approval_policy
 )
 
-query = input("You: ")
+while True:
 
-try:
-    result = workflow.run(query)
+    query = input("\nYou: ")
 
-    print("\nAssistant:", result["answer"])
-    print("\nPassed:", result["passed"])
-    print("Iterations:", result["iterations"])
-    print("Remaining feedback:", result["feedback"])
+    if query.strip().lower() == "exit":
+        break
 
-except Exception as e:
-    print("Error:", e)
+    try:
+        result = workflow.run(query)
+
+        print("\nAssistant:")
+        print(json.dumps(result, indent=2, default=str))
+
+    except Exception as e:
+        print("\nError:", e)
